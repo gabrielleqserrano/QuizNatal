@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz de Natal</title>
+<meta name="claude:search" content="Quiz de Natal interativo: a pessoa responde perguntas divertidas sobre carinho, proximidade, a lista do Papai Noel e orçamento, e recebe uma seleção de presentes que combina com as respostas. Dá pra reservar um presente anonimamente para ninguém repetir. Visual natalino em verde pinheiro, vermelho e dourado, com árvore ilustrada e neve caindo. Lista de desejos, wishlist de Natal, amigo secreto.">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d3a2b;--bg2:#145039;--red:#d62839;--red2:#a51c2b;--gold:#f2c14e;--snow:#fbfaf6;--ink:#13261d;--mute:#5b6d64;--line:#e4e2da;--mint:#d7ecdf}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--snow);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Grandstander,Nunito,sans-serif;line-height:1.05;margin:0;font-weight:800}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--red2);text-decoration:none;transition:transform .12s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--red2)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:none;border:2px solid currentColor}
+.btn.sm{min-height:44px;padding:0 16px;font-size:15px}.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><rect x="2.5" y="6" width="19" height="3.5" rx="1"/><path d="M12 6v14.5M12 6C10.5 3 7 2.5 7 4.8S10 6 12 6zm0 0c1.5-3 5-3.5 5-1.2S14 6 12 6z"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2.5L16.5 8H14l4 5h-2.5l4 5.5h-15l4-5.5H6l4-5H7.5z"/><path d="M10.5 18.5v3h3v-3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></symbol>
+<symbol id="i-coal" viewBox="0 0 24 24"><path d="M5 17.5c-2-1-2-4 .2-5 0-3 3-5 5.3-4 1.5-2.5 5.5-2 6.5.5 2.5 0 4 3 2.5 5 1 2-1 4-3 3.5z"/><path d="M9 13l1.5 1M14 11.5l1 1.5"/></symbol>
+<symbol id="i-ginger" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="3"/><path d="M9 9.5h6l4.5 2.5-1 2-3.5-1.5v3l2.5 5-2 1L12 17l-3.5 4.5-2-1 2.5-5v-3L5.5 14l-1-2z"/><path d="M12 12v.01M12 14.5v.01"/></symbol>
+<symbol id="i-mug" viewBox="0 0 24 24"><path d="M4 9h12v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c-1 1.2 1 2 0 3.5M12 3.5c-1 1.2 1 2 0 3.5"/></symbol>
+<symbol id="i-lights" viewBox="0 0 24 24"><path d="M2 4.5c5 4 15 4 20 0M6 7v2M12 8v2M18 7v2"/><path d="M6 9c-1.4 0-2 1.5-2 3s.9 2.5 2 2.5 2-1 2-2.5-.6-3-2-3zM12 10c-1.4 0-2 1.5-2 3s.9 2.5 2 2.5 2-1 2-2.5-.6-3-2-3zM18 9c-1.4 0-2 1.5-2 3s.9 2.5 2 2.5 2-1 2-2.5-.6-3-2-3z"/></symbol>
+<symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 3h11a2 2 0 0 1 2 2v1h-4M16 5v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1h10M7 3a2 2 0 0 0-2 2v13M8.5 8h5M8.5 11.5h5M8.5 15h3"/></symbol>
+<symbol id="i-hat" viewBox="0 0 24 24"><path d="M4.5 17C5.5 10 9 5.5 14 5.5c3 0 4.5 3 5 6.5"/><circle cx="19.5" cy="14" r="2"/><rect x="3" y="17" width="14" height="3.5" rx="1.75"/></symbol>
+<symbol id="i-sock" viewBox="0 0 24 24"><path d="M8 2.5h7V12l3.8 3.8a3 3 0 0 1-4.2 4.2L9 14.5a3.5 3.5 0 0 1-1-2.5zM8 6.5h7"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-1-1.4-1.5-2.5-1.5-1.6 0-2.8.9-2.8 2.1 0 3 5.6 1.6 5.6 4.5 0 1.3-1.2 2.2-2.8 2.2-1.2 0-2.2-.5-2.7-1.5M12 6v1.6M12 16.4V18"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M9 3h6l-1.5 3.5h-3zM10.5 6.5C6 9 4 13 4.5 16.5 5 19.5 7.5 21 12 21s7-1.5 7.5-4.5C20 13 18 9 13.5 6.5"/><path d="M13.7 11.6c-.4-.6-1-.9-1.7-.9-1 0-1.8.6-1.8 1.4 0 2 3.6 1 3.6 3 0 .8-.8 1.4-1.8 1.4-.8 0-1.4-.3-1.8-.9M12 9.6v1M12 16.5v1"/></symbol>
+<symbol id="i-sleigh" viewBox="0 0 24 24"><path d="M3 6h3l2 9h10.5a2.5 2.5 0 0 0 2.5-2.5V11h-6l-2-5M2.5 19h16a3 3 0 0 0 3-3M8 15v4M16 15v4"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L9 19H5v-4zM13.5 6.5l4 4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a2 2 0 0 1 2 2V20a1.5 1.5 0 0 0-1.5-1.5H4zM20 4.5h-6a2 2 0 0 0-2 2V20a1.5 1.5 0 0 1 1.5-1.5H20z"/></symbol>
+<symbol id="i-candle" viewBox="0 0 24 24"><rect x="8" y="10" width="8" height="11" rx="1"/><path d="M12 10V8M12 2.5c1.5 1.7 2 2.8 2 3.6a2 2 0 0 1-4 0c0-.8.5-1.9 2-3.6z"/></symbol>
+<symbol id="i-house" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5h4v5"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7.5h18v3a2 2 0 0 0 0 3v3H3v-3a2 2 0 0 0 0-3zM14 8.5v1.5M14 12v1.5"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7zM19 15.5c.2 1.6 1 2.4 2.5 2.5-1.5.2-2.3 1-2.5 2.5-.2-1.5-1-2.3-2.5-2.5 1.5-.1 2.3-.9 2.5-2.5z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0M12 3v2"/></symbol>
+<symbol id="i-grump" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 16.5c2.5-2 5.5-2 8 0M7.5 9l2.5 1.2M16.5 9L14 10.2"/></symbol>
+<symbol id="i-meh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5h7M9 10h.01M15 10h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+</svg>
+<div id="snow" aria-hidden="true"></div>
+
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(36px,110vh,0)}}
+header,main,footer{position:relative;z-index:1}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px max(16px,calc((100% - 1100px)/2))}
+.brand{display:flex;gap:8px;align-items:center;font-family:Grandstander,sans-serif;font-weight:800;font-size:18px;color:var(--gold);text-decoration:none}
+.brand .ic{width:28px;height:28px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--snow);text-decoration:none;font-weight:700;padding:0 12px;border-radius:99px;min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:15px}
+nav a[aria-current=page]{background:rgba(255,255,255,.14)}
+</style>
+<header>
+  <a class="brand" href="#quiz"><svg class="ic" aria-hidden="true"><use href="#i-tree"/></svg><span>Quiz de Natal</span></a>
+  <nav id="ownernav" hidden aria-label="Área da dona">
+    <a href="#quiz" data-nav="quiz">Quiz</a>
+    <a href="#painel" data-nav="painel"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Editar</a>
+    <a href="#enviar" data-nav="enviar"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Enviar</a>
+  </nav>
+</header>
+
+<main>
+<div id="v-quiz">
+<style>
+#hero{display:grid;gap:4px;padding:4px 16px 48px;max-width:1100px;margin:0 auto;align-items:center}
+@media(min-width:780px){#hero{grid-template-columns:1.05fr 1fr;gap:24px;padding-top:28px;min-height:72vh}}
+.kick{color:var(--gold);font-weight:800;margin:0 0 10px;font-size:16px}
+#hero h1{font-size:clamp(36px,7.5vw,58px);margin-bottom:14px}
+.lead{font-size:17px;max-width:34em;margin:0 0 24px;color:#e3efe8}
+.hcta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.btn.big{min-height:58px;font-size:19px;padding:0 28px}
+.hint{color:#b9d3c5;font-size:15px}
+.scene{width:100%;max-height:48vh;display:block}
+.tw{animation:tw 2.4s ease-in-out infinite}.tw:nth-of-type(2n){animation-delay:-1.2s}.tw:nth-of-type(3n){animation-delay:-.6s}
+@keyframes tw{50%{opacity:.35}}
+</style>
+<section id="hero">
+  <div>
+    <p class="kick" id="hk">Natal 2026, direto do Polo Norte</p>
+    <h1 id="ht">O quiz de Natal da Gabrielle</h1>
+    <p class="lead" id="hi">Quatro perguntas rapidinhas pro Polo Norte decidir que presente combina com você me dar.</p>
+    <div class="hcta"><button class="btn big" type="button" data-act="start"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Começar o quiz</button><span class="hint" id="hn">4 perguntas, 1 minutinho</span></div>
+  </div>
+  <svg class="scene" viewBox="0 0 360 290" role="img" aria-label="Árvore de Natal com pisca-pisca, presentes e neve">
+    <g fill="#f2c14e"><circle class="tw" cx="28" cy="34" r="1.8"/><circle class="tw" cx="84" cy="62" r="1.3"/><circle class="tw" cx="250" cy="22" r="1.5"/><circle class="tw" cx="332" cy="104" r="1.2"/><circle class="tw" cx="46" cy="128" r="1.1"/><circle class="tw" cx="120" cy="18" r="1.2"/></g>
+    <circle cx="306" cy="52" r="20" fill="#fbfaf6"/><circle cx="315" cy="45" r="18" fill="#0d3a2b"/>
+    <path d="M0 246 Q90 218 180 232 T360 236 V290 H0z" fill="#fbfaf6"/>
+    <path d="M0 262 Q120 248 220 258 T360 256 V290 H0z" fill="#e6efe9"/>
+    <rect x="170" y="214" width="20" height="26" rx="3" fill="#7a4a2a"/>
+    <path d="M180 126 L278 226 H82z" fill="#22895a"/>
+    <path d="M180 80 L258 168 H102z" fill="#1d7a4f"/>
+    <path d="M180 40 L236 112 H124z" fill="#176b44"/>
+    <g fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round"><path d="M136 100 Q182 122 226 98"/><path d="M114 156 Q182 182 246 152"/><path d="M94 214 Q182 240 266 210"/></g>
+    <g><circle class="tw" cx="150" cy="108" r="6" fill="#d62839"/><circle class="tw" cx="208" cy="106" r="6" fill="#fbfaf6"/><circle class="tw" cx="132" cy="162" r="6.5" fill="#f2c14e"/><circle class="tw" cx="182" cy="170" r="6.5" fill="#d62839"/><circle class="tw" cx="230" cy="160" r="6.5" fill="#fbfaf6"/><circle class="tw" cx="112" cy="218" r="7" fill="#d62839"/><circle class="tw" cx="160" cy="226" r="7" fill="#fbfaf6"/><circle class="tw" cx="206" cy="226" r="7" fill="#f2c14e"/><circle class="tw" cx="250" cy="216" r="7" fill="#d62839"/><circle cx="180" cy="136" r="5" fill="#f2c14e"/></g>
+    <polygon points="180,16 184.4,27 196.2,28 187.2,35.6 190,47.2 180,41 170,47.2 172.8,35.6 163.8,28 175.6,27" fill="#f2c14e" stroke="#fbfaf6" stroke-width="1.5"/>
+    <g><rect x="52" y="214" width="50" height="38" rx="4" fill="#d62839"/><rect x="74" y="214" width="6" height="38" fill="#f2c14e"/><rect x="52" y="230" width="50" height="6" fill="#f2c14e"/><ellipse cx="70" cy="210" rx="8" ry="5" fill="#f2c14e"/><ellipse cx="84" cy="210" rx="8" ry="5" fill="#f2c14e"/></g>
+    <g><rect x="258" y="204" width="58" height="50" rx="4" fill="#f2c14e"/><rect x="284" y="204" width="7" height="50" fill="#d62839"/><rect x="258" y="224" width="58" height="7" fill="#d62839"/><ellipse cx="279" cy="199" rx="9" ry="5.5" fill="#d62839"/><ellipse cx="296" cy="199" rx="9" ry="5.5" fill="#d62839"/></g>
+    <g><rect x="208" y="232" width="40" height="26" rx="3" fill="#fbfaf6" stroke="#145039" stroke-width="2"/><rect x="225" y="232" width="6" height="26" fill="#22895a"/><rect x="208" y="242" width="40" height="5" fill="#22895a"/></g>
+  </svg>
+</section>
+
+<style>
+#stage{max-width:720px;margin:0 auto;padding:4px 16px 56px}
+.card{background:var(--snow);color:var(--ink);border-radius:22px;padding:22px 16px;color-scheme:light;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+@media(min-width:600px){.card{padding:32px}}
+.prog{display:flex;align-items:center;gap:12px;font-weight:800;font-size:14px;color:var(--mute)}
+.bar{flex:1;height:12px;border-radius:99px;background:#e9e5dc;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--red) 0 9px,#fff 9px 18px);border-radius:99px;transition:width .4s}
+.qhead{display:flex;gap:14px;align-items:center;margin:18px 0 6px}
+.badge{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--bg);color:var(--gold);flex:none}
+.badge .ic{width:32px;height:32px}
+.card h2{font-size:clamp(25px,5.4vw,34px)}
+.sub{color:var(--mute);margin:6px 0 16px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
+.op{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);transition:transform .15s,border-color .15s}
+.op .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--mint);color:var(--bg)}
+.op .ico .ic{width:28px;height:28px}
+.op b{font-size:16px;line-height:1.2}.op small{color:var(--mute);font-size:14px;line-height:1.35}
+.op[aria-pressed=true]{border-color:var(--red);background:#fff3f3;transform:translateY(-2px)}
+.op[aria-pressed=true] .ico{background:var(--red);color:#fff}
+.ops.scale{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.scale .op{align-items:center;text-align:center;padding:12px 4px}.scale .op small{display:none}.scale .op b{font-size:14px}
+.scale .op .ico{width:42px;height:42px}
+.say{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);color:var(--snow);display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.say .ic{color:var(--gold)}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.f{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-top:12px}
+.f input,.f select,.f textarea,.inp{display:block;width:100%;margin-top:4px;padding:11px 12px;border:2px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink);font-weight:600}
+.f textarea{resize:vertical;line-height:1.45}
+</style>
+<section id="stage" hidden></section>
+
+<style>
+#result{max-width:1100px;margin:0 auto;padding:4px 16px 64px}
+.certwrap{padding:9px;border-radius:28px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,var(--snow) 14px 28px);max-width:780px;margin:0 auto}
+.cert{background:var(--snow);color:var(--ink);border-radius:20px;padding:26px 18px;position:relative}
+.cert .kick{color:var(--red);padding-right:84px}
+.cert h2{font-size:clamp(26px,6vw,42px);padding-right:78px}
+.stamp{position:absolute;top:16px;right:12px;width:76px;height:76px;border-radius:50%;background:var(--gold);color:var(--ink);display:grid;place-items:center;align-content:center;transform:rotate(12deg);font-weight:800;font-size:12px;border:3px dashed var(--red2)}
+.cert dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:20px 0 0}
+.cert dl div{background:#f1efe7;border-radius:14px;padding:12px 14px}
+.cert dt{font-size:13px;color:var(--mute);font-weight:800}.cert dd{margin:2px 0 0}.cert dd b{display:block;font-size:17px}.cert dd small{color:var(--mute);font-size:14px}
+.gh{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:40px 0 8px}
+.gh h2{font-size:clamp(28px,5.5vw,42px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid rgba(255,255,255,.35);background:transparent;color:var(--snow);font-weight:800}
+.chips button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.info{color:#cfe4d8;margin:4px 0 16px;max-width:60em}
+.info b{color:var(--gold)}
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.gift{background:var(--snow);color:var(--ink);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;color-scheme:light}
+.gift .top{display:flex;gap:12px;align-items:center;padding-right:8px}
+.gi{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;flex:none}
+.gi .ic{width:30px;height:30px}.t0{background:var(--red)}.t1{background:var(--bg2)}.t2{background:var(--gold);color:var(--ink)}
+.gift h3{font-size:20px}.price{font-weight:800;font-size:17px;color:var(--bg2)}
+.chips2{display:flex;gap:6px;flex-wrap:wrap}.fav{display:inline-flex;gap:5px;align-items:center;font-size:13px;font-weight:800;padding:3px 10px 3px 7px;border-radius:99px;background:var(--gold);color:var(--ink)}.fav .ic{width:16px;height:16px;fill:currentColor}.gift.isfav{outline:3px solid var(--gold);outline-offset:-3px}
+.chip{align-self:flex-start;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--mint);color:var(--bg)}
+.obs{margin:0;color:var(--mute);font-size:15px}
+.gift a{color:var(--red2);font-weight:800;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.gift .act{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:4px}
+.cf{margin:0;width:100%;font-weight:700;font-size:14px}
+.gift.taken{opacity:.62}.gift.taken .gi{background:#9aa59f;color:#fff}
+.gift.mine{box-shadow:0 0 0 4px var(--gold)}
+.tag{position:absolute;top:-10px;right:14px;background:var(--gold);color:var(--ink);font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px}
+.muted{color:var(--mute);font-weight:700;font-size:14px}
+.again{text-align:center;margin-top:36px}
+.again .btn{color:var(--snow)}
+</style>
+<section id="result" hidden>
+  <div id="cert"></div>
+  <div class="gh"><h2>Presentes que combinam com você</h2>
+    <div class="chips"><button type="button" data-act="mode" data-v="match" aria-pressed="true">Na sua faixa</button><button type="button" data-act="mode" data-v="all" aria-pressed="false">Todos</button></div>
+  </div>
+  <p class="info" id="gnote"></p>
+  <div class="gifts" id="gifts"></div>
+  <p class="info" id="resinfo"></p>
+  <div class="again"><button class="btn ghost" type="button" data-act="again">Refazer o quiz</button></div>
+</section>
+</div>
+
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:8px 16px 130px}
+.wrap>h1{font-size:clamp(30px,6vw,44px);margin:8px 0 6px}
+.panel{background:var(--snow);color:var(--ink);border-radius:20px;padding:18px 16px;margin-top:16px;color-scheme:light}
+@media(min-width:600px){.panel{padding:24px}}
+.panel h2{font-size:24px;display:flex;gap:10px;align-items:center}
+.panel>p,.ph{color:var(--mute);margin:6px 0 0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+.item{border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
+.ih{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ih b{font-size:16px}
+.icbtn{width:44px;height:44px;border-radius:12px;border:0;background:#f1eee6;color:var(--ink);display:grid;place-items:center}
+.icbtn.sure{background:var(--red);color:#fff}
+.addb{margin-top:12px;background:var(--bg2);box-shadow:0 4px 0 #0a2a1f}
+.ck{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;font-weight:800;cursor:pointer}.ck input{width:22px;height:22px;accent-color:var(--red)}.ck .ic{color:#c9961a}.item.nop{border-color:var(--gold);background:#fffaeb}.np{background:#ffe1a8}.warn{color:var(--red2)}
+.pill{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--gold);color:var(--ink)}
+.res-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lnk{background:none;border:0;color:var(--red2);font-weight:800;text-decoration:underline;min-height:44px;padding:0 6px}
+.ops-adm{border-left:4px solid var(--mint);padding-left:12px;margin-top:12px}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#08281d;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(0,0,0,.3)}
+.savebar span{font-weight:800;color:var(--mint)}
+.savebar.dirty span{color:var(--gold)}
+.copyrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.copyrow .inp{flex:1 1 220px;margin:0}
+.prow{border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.prow p{margin:6px 0 10px;font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+.prow .b{display:flex;gap:8px;flex-wrap:wrap}
+.wait{color:var(--mint);font-weight:700;padding:24px 0}
+</style>
+<div id="v-painel" hidden><div class="wrap"><h1>Editar o quiz</h1><p class="info">Mude textos, perguntas e presentes. Tudo só vale pra quem abre o link depois que você tocar em Salvar.</p><div id="adm"></div></div>
+  <div class="savebar" id="savebar" hidden><span id="savest">Tudo salvo</span><button class="btn ghost sm" type="button" data-act="discard" style="color:var(--snow)">Descartar</button><button class="btn sm" type="button" data-act="save"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Salvar</button></div>
+</div>
+<div id="v-enviar" hidden><div class="wrap"><h1>Enviar pras pessoas</h1><p class="info">Gere um link com o nome de cada pessoa e uma mensagem pronta pra colar no WhatsApp.</p><div id="env"></div></div></div>
+</main>
+
+<style>
+footer{text-align:center;color:#9fc2b0;font-size:14px;padding:8px 16px 28px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,180px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:9;transition:transform .3s;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.35);border:2px solid var(--gold)}
+#toast.on{transform:translate(-50%,0)}
+</style>
+<footer>Quiz de Natal 2026 · <a href="#painel" style="color:inherit">área da dona</a></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="cfg">{
+"dona": "Gabrielle",
+"titulo": "O quiz de Natal da Gabrielle",
+"intro": "Quatro perguntas rapidinhas pro Polo Norte decidir que presente combina com você me dar. Sem pressão. Tá, um pouquinho de pressão.",
+"fim": "Se reservar, fica marcado pra todo mundo e ninguém repete. A reserva não guarda seu nome.",
+"link": "",
+"titulos": {
+"familia": "família oficial, com presente garantido no Polo Norte",
+"top": "oficialmente a pessoa favorita do Polo Norte",
+"amor": "gente boa certificada pelas renas",
+"baixo": "alguém que claramente precisa me conhecer melhor",
+"base": "ajudante oficial do Papai Noel"
+},
+"qs": [
+{
+"id": "amor",
+"ic": "heart",
+"titulo": "Quanto você gosta de mim?",
+"sub": "Sinceridade é tudo. Mas carinho também conta.",
+"ops": [
+{
+"id": "a1",
+"ic": "grump",
+"t": "Te odeio",
+"s": "Com todas as forças",
+"r": "Respeito a honestidade. Mas vou chorar."
+},
+{
+"id": "a2",
+"ic": "meh",
+"t": "Te suporto",
+"s": "Nos dias bons",
+"r": "Sinceridade dói, mas anotei."
+},
+{
+"id": "a3",
+"ic": "sparkle",
+"t": "Gosto de você",
+"s": "Na medida certa",
+"r": "Gosto de você também, viu?"
+},
+{
+"id": "a4",
+"ic": "heart",
+"t": "Te amo",
+"s": "Sem vergonha nenhuma",
+"r": "Pronto, me ganhou. Recíproco."
+}
+]
+},
+{
+"id": "prox",
+"ic": "house",
+"titulo": "Quão próximos a gente é?",
+"sub": "Sem forçar intimidade, hein.",
+"ops": [
+{
+"id": "p1",
+"ic": "snow",
+"t": "Desconhecido",
+"s": "Caí aqui de paraquedas",
+"r": "Que honra receber um estranho no meu quiz."
+},
+{
+"id": "p2",
+"ic": "check",
+"t": "Conhecido",
+"s": "Já trocamos um oi",
+"r": "Bom começo. Quem sabe ano que vem vira amizade."
+},
+{
+"id": "p3",
+"ic": "mug",
+"t": "Amigos",
+"s": "Rolê, papo e meme no direct",
+"r": "Amizade de qualidade, aprovada."
+},
+{
+"id": "p4",
+"ic": "heart",
+"t": "Melhores amigos",
+"s": "Sabe até das fofocas",
+"r": "Ou seja, sabe demais. Cuidado."
+},
+{
+"id": "p5",
+"ic": "sparkle",
+"t": "Te considero uma irmã",
+"s": "Irmã que a vida deu",
+"r": "Irmã escolhida vale em dobro."
+},
+{
+"id": "p6",
+"ic": "house",
+"t": "Família",
+"s": "Sangue ou coração, tanto faz",
+"r": "Família é família, inclusive na hora do presente."
+}
+]
+},
+{
+"id": "lista",
+"ic": "scroll",
+"titulo": "Eu tô na lista boa ou na travessa?",
+"sub": "Avalie meu comportamento em 2026 com a imparcialidade que só você tem.",
+"ops": [
+{
+"id": "l1",
+"ic": "star",
+"t": "Lista boa, óbvio",
+"s": "Nunca errou, só foi mal interpretada",
+"r": "Finalmente alguém justo nessa vida."
+},
+{
+"id": "l2",
+"ic": "sparkle",
+"t": "Boa, mas por pouco",
+"s": "O Papai Noel deu uma relevada",
+"r": "Relevar também é uma forma de amor."
+},
+{
+"id": "l3",
+"ic": "coal",
+"t": "Travessa",
+"s": "E com orgulho",
+"r": "Não nego, mas também não confirmo."
+},
+{
+"id": "l4",
+"ic": "grump",
+"t": "Travessa, e você sabe o que fez",
+"s": "Não vou entrar em detalhes",
+"r": "Calúnia. Meu advogado vai entrar em contato."
+},
+{
+"id": "l5",
+"ic": "hat",
+"t": "Ele desistiu de você",
+"s": "Nem lista tem mais",
+"r": "Pelo menos não decepciono mais ninguém."
+}
+]
+},
+{
+"id": "budget",
+"ic": "bag",
+"titulo": "Quanto você quer gastar?",
+"sub": "Qualquer faixa vale, de verdade. Eu só fico feliz.",
+"ops": [
+{
+"id": "b1",
+"ic": "sock",
+"t": "Até R$ 50",
+"s": "Lembrancinha com carinho",
+"min": 0,
+"max": 50,
+"r": "Coisa boa vem em embalagem pequena."
+},
+{
+"id": "b2",
+"ic": "coin",
+"t": "R$ 50 a 100",
+"s": "O clássico",
+"min": 50,
+"max": 100,
+"r": "Equilíbrio é tudo."
+},
+{
+"id": "b3",
+"ic": "bag",
+"t": "R$ 100 a 200",
+"s": "Tá generosa(o), hein",
+"min": 100,
+"max": 200,
+"r": "Anotado com muito carinho."
+},
+{
+"id": "b4",
+"ic": "gift",
+"t": "R$ 200 a 400",
+"s": "Agora sim",
+"min": 200,
+"max": 400,
+"r": "Vou me comportar em 2027, prometo."
+},
+{
+"id": "b5",
+"ic": "sleigh",
+"t": "Acima de R$ 400",
+"s": "Ficou rica(o) e não me contou?",
+"min": 400,
+"max": 0,
+"r": "Uau. Retiro tudo que já falei de você."
+}
+]
+}
+],
+"surpresa": {
+"t": "Me surpreende",
+"s": "Deixa o Polo Norte escolher",
+"r": "Confia no elfo."
+},
+"cats": [
+{
+"id": "livros",
+"t": "Livros",
+"ic": "book",
+"r": ""
+},
+{
+"id": "trabalho",
+"t": "Material de trabalho",
+"ic": "scroll",
+"r": ""
+},
+{
+"id": "tech",
+"t": "Tecnologia",
+"ic": "sparkle",
+"r": ""
+},
+{
+"id": "jogos",
+"t": "Jogos",
+"ic": "gift",
+"r": ""
+},
+{
+"id": "cuidado",
+"t": "Autocuidado",
+"ic": "candle",
+"r": ""
+},
+{
+"id": "mob",
+"t": "Mobilidade",
+"ic": "sleigh",
+"r": ""
+},
+{
+"id": "outros",
+"t": "Outros",
+"ic": "gift",
+"r": ""
+}
+],
+"gifts": [
+{
+"id": "x01",
+"nome": "iPad Air 11\" 128 GB roxo (Wi-Fi)",
+"preco": 8399,
+"cat": "tech",
+"link": "https://www.apple.com/br-edu/shop/buy-ipad/ipad-air/tela-de-11-polegadas-128gb-roxo-wifi",
+"obs": "Loja de educação da Apple",
+"fav": false
+},
+{
+"id": "x02",
+"nome": "Autismo em meninas e mulheres: avaliação e diagnóstico",
+"preco": 71.38,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6559229998",
+"obs": "",
+"fav": false
+},
+{
+"id": "x03",
+"nome": "TCC no espectro: aplicações da terapia cognitivo-comportamental no TEA",
+"preco": 298.0,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6561910168",
+"obs": "Lançamento. R$ 283,10 no Pix",
+"fav": false
+},
+{
+"id": "x04",
+"nome": "Habilidades sociais em terapia cognitivo-comportamental: técnicas práticas para psicólogos",
+"preco": 47.9,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6528025193",
+"obs": "Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x05",
+"nome": "Intervenções on-line e terapias cognitivo-comportamentais (Neufeld)",
+"preco": 142.9,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6558820633",
+"obs": "",
+"fav": false
+},
+{
+"id": "x06",
+"nome": "Terapia cognitiva dos transtornos da personalidade (Beck, 3ª ed.)",
+"preco": 172.2,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8582714114",
+"obs": "",
+"fav": false
+},
+{
+"id": "x07",
+"nome": "Terapia cognitivo-comportamental em grupo para crianças e adolescentes",
+"preco": 142.68,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8582712103",
+"obs": "Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x08",
+"nome": "Reabilitação neuropsicológica: teorias, modelos, terapia e eficácia (Barbara Wilson)",
+"preco": 185.0,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8570740506",
+"obs": "",
+"fav": false
+},
+{
+"id": "x09",
+"nome": "Dixit, edição nacional (jogo de tabuleiro)",
+"preco": 146.69,
+"cat": "jogos",
+"link": "https://www.amazon.com.br/dp/B0GY9HMVLF",
+"obs": "R$ 162,99 parcelado. Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x10",
+"nome": "Neuropsicologia clínica: reabilitação e intervenções comportamentais (Miotto)",
+"preco": 308.86,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8527740206",
+"obs": "",
+"fav": false
+},
+{
+"id": "x11",
+"nome": "Avaliação neuropsicológica funcional em crianças e adolescentes",
+"preco": 89.9,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6526325262",
+"obs": "Sob encomenda na Amazon",
+"fav": false
+},
+{
+"id": "x12",
+"nome": "Teoria da mente: aspectos psicológicos, neurológicos, neuropsicológicos e psiquiátricos",
+"preco": 81.6,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6587322263",
+"obs": "Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x13",
+"nome": "Transtornos do neurodesenvolvimento: avaliação e intervenção em múltiplos contextos",
+"preco": 136.1,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8520475493",
+"obs": "",
+"fav": false
+},
+{
+"id": "x14",
+"nome": "Tarefas para avaliação neuropsicológica: linguagem e funções executivas em crianças (vol. 1)",
+"preco": 100.0,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8579541034",
+"obs": "Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x15",
+"nome": "Reabilitação neuropsicológica nos transtornos psiquiátricos: da teoria à prática",
+"preco": 154.0,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8570740484",
+"obs": "R$ 146,30 no Pix. Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x16",
+"nome": "Intervenção neuropsicológica infantil",
+"preco": 150.0,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8580408709",
+"obs": "R$ 142,50 no Pix. Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x17",
+"nome": "Autismo: avaliação psicológica e neuropsicológica no curso de vida",
+"preco": 201.25,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6550721970",
+"obs": "R$ 191,19 no Pix. Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x18",
+"nome": "Avaliação e intervenção neuropsicológica no TEA: da infância à vida adulta",
+"preco": 169.9,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6526323278",
+"obs": "Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x19",
+"nome": "Questionamento socrático para terapeutas",
+"preco": 133.56,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6558821249",
+"obs": "",
+"fav": false
+},
+{
+"id": "x20",
+"nome": "Treinamento de habilidades em DBT: manual do terapeuta (2ª ed.)",
+"preco": 216.84,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6558824582",
+"obs": "",
+"fav": false
+},
+{
+"id": "x21",
+"nome": "Tratado sobre o transtorno do espectro autista (capa dura)",
+"preco": 352.84,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6558823861",
+"obs": "",
+"fav": false
+},
+{
+"id": "x22",
+"nome": "Aprendendo a terapia cognitivo-comportamental: um guia ilustrado",
+"preco": 147.22,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8582715412",
+"obs": "",
+"fav": false
+},
+{
+"id": "x23",
+"nome": "A prática clínica da terapia cognitiva com crianças e adolescentes (Friedberg)",
+"preco": 131.2,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/8582715471",
+"obs": "R$ 118,08 no Pix",
+"fav": false
+},
+{
+"id": "x24",
+"nome": "Livro Divertida Mente 2: novas emoções (com miniaturas)",
+"preco": 60.4,
+"cat": "livros",
+"link": "https://www.amazon.com.br/dp/6555397063",
+"obs": "",
+"fav": false
+},
+{
+"id": "x25",
+"nome": "ERA-A e ERA-F: escala de rastreio de autismo, kit completo",
+"preco": 398.8,
+"cat": "trabalho",
+"link": "https://www.valordoconhecimento.com.br/produto/escala-de-rastreio-de-autismo-adultos-era-a-e-feminino-era-f-kit-completo-88302",
+"obs": "R$ 378,86 no PIX",
+"fav": false
+},
+{
+"id": "x26",
+"nome": "Scooter elétrica Smartway Siena Duo 1000W retrô rosa",
+"preco": 9499.05,
+"cat": "mob",
+"link": "https://www.amazon.com.br/dp/B0HS642VKX",
+"obs": "R$ 9.024,10 no Pix. Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x27",
+"nome": "Tratamento capilar Dove Cachos Esculturais 200 ml",
+"preco": 39.99,
+"cat": "cuidado",
+"link": "https://www.drogariaspacheco.com.br/tratamento-capilar-revitalizador-dove-cachos-esculturais-200ml/p?idsku=979538",
+"obs": "Esgotado na Drogaria Pacheco no momento",
+"fav": false
+},
+{
+"id": "x28",
+"nome": "Fone JBL Quantum 100M2 rosa/lilás, com microfone",
+"preco": 169.0,
+"cat": "tech",
+"link": "https://www.amazon.com.br/dp/B0D6NKHNRP",
+"obs": "R$ 160,55 no Pix. Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x29",
+"nome": "Sabonete de açafrão e dolomita",
+"preco": 19.9,
+"cat": "cuidado",
+"link": "https://www.amazon.com.br/dp/B0D23X2WT7",
+"obs": "Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x30",
+"nome": "Tônico facial Labotrat Dermo Skin com ácido glicólico, 110 ml",
+"preco": 19.39,
+"cat": "cuidado",
+"link": "https://www.amazon.com.br/dp/B0DN6WBD4S",
+"obs": "",
+"fav": false
+},
+{
+"id": "x31",
+"nome": "Protetor solar corporal OAZ FPS 50 aerossol, 200 ml",
+"preco": 34.9,
+"cat": "cuidado",
+"link": "https://www.amazon.com.br/dp/B0CVNQQCK3",
+"obs": "R$ 33,15 no Pix, frete R$ 14,36. Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x32",
+"nome": "Sérum corporal Dove glicólico + reparador de textura, 380 ml",
+"preco": 33.63,
+"cat": "cuidado",
+"link": "https://www.amazon.com.br/dp/B0GY9B1RQL",
+"obs": "",
+"fav": false
+},
+{
+"id": "x33",
+"nome": "Glicerina líquida bidestilada Tulipa, 500 ml",
+"preco": 28.03,
+"cat": "cuidado",
+"link": "https://www.amazon.com.br/dp/B0H4RYWBZR",
+"obs": "Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+},
+{
+"id": "x34",
+"nome": "Kit touca de cetim + xuxinha, rosa claro",
+"preco": 19.9,
+"cat": "cuidado",
+"link": "https://www.amazon.com.br/dp/B0GT5Z15HP",
+"obs": "Pela Amazon, a entrega prevista é depois do Natal",
+"fav": false
+}
+],
+"msgs": [
+{
+"t": "Fofa",
+"txt": "Oi, {nome}! Fiz um quiz de Natal pra descobrir que presente combina com você me dar. Leva um minutinho: {link}"
+},
+{
+"t": "Direta",
+"txt": "{nome}, segue o quiz da minha lista de Natal. Se for me dar algo, reserva por lá que ninguém repete: {link}"
+},
+{
+"t": "Zoeira",
+"txt": "{nome}, o Papai Noel terceirizou o serviço. Responde esse quiz pra ver se você tá autorizade a me dar presente: {link}"
+}
+]
+}</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${esc(n)}"/></svg>`;
+const brl=n=>{n=Number(n)||0;return 'R$ '+n.toLocaleString('pt-BR',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0})};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const rid=()=>Math.random().toString(36).slice(2,8);
+const ICONS=['gift','tree','star','snow','coal','ginger','mug','lights','scroll','hat','sock','coin','bag','sleigh','pen','book','candle','house','ticket','sparkle','heart','bell','grump','meh'];
+const DEF=JSON.parse($('#cfg').textContent);
+const norm=d=>{const o={...clone(DEF),...(d||{})};for(const k of ['qs','cats','gifts','msgs'])if(!Array.isArray(o[k]))o[k]=clone(DEF[k]);for(const k of ['surpresa','titulos'])o[k]={...DEF[k],...(o[k]||{})};return o};
+const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+const unslug=s=>s.split('-').filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+
+let cfg=norm(null),draft=null,dirty=false,res={},dbState='wait',db=null,isOwner=false,ownerKnown=false,showRes=false;
+let step=-1,flow=[],ans={},nome='',viewAll=false,confirming=null,namesTxt='',msgI=0;
+let tok='';try{tok=localStorage.getItem('xq-tk')||''}catch(e){}
+if(!tok){tok=rid()+rid()+Date.now().toString(36);try{localStorage.setItem('xq-tk',tok)}catch(e){}}
+const SB=(window.SUPABASE_URL&&window.SUPABASE_ANON_KEY&&window.supabase&&!/COLE_AQUI/.test(window.SUPABASE_URL+window.SUPABASE_ANON_KEY))?window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY):null;
+let mineSet=new Set();try{mineSet=new Set(JSON.parse(localStorage.getItem('xq-mine')||'[]'))}catch(e){}
+const saveMine=()=>{try{localStorage.setItem('xq-mine',JSON.stringify([...mineSet]))}catch(e){}};
+
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+
+$('#snow').innerHTML=Array.from({length:28},()=>{const s=(Math.random()*4+2).toFixed(1);return `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s}px;height:${s}px;animation-duration:${(Math.random()*8+9).toFixed(1)}s;animation-delay:-${(Math.random()*16).toFixed(1)}s;opacity:${(Math.random()*.5+.3).toFixed(2)}"></i>`}).join('');
+
+/* ---------- quiz ---------- */
+const countCat=id=>{const n=cfg.gifts.filter(g=>g.cat===id).length;return n===1?'1 opção':n+' opções'};
+const opsOf=q=>q.id==='vibe'?[...cfg.cats.map(c=>({id:c.id,ic:c.ic,t:c.t,s:countCat(c.id),r:c.r})),{id:'*',ic:'sparkle',...cfg.surpresa}]:(q.ops||[]);
+const pick=id=>{const q=cfg.qs.find(x=>x.id===id);return q?opsOf(q).find(o=>o.id===ans[id]):null};
+
+function paintHero(){
+  $('#hk').textContent=nome?`Oi, ${nome}! Natal 2026 chegou`:'Natal 2026, direto do Polo Norte';
+  $('#ht').textContent=cfg.titulo;$('#hi').textContent=cfg.intro;
+  $('#hn').textContent=`${cfg.qs.length} perguntas, 1 minutinho`;
+}
+function showOnly(id){for(const s of ['hero','stage','result'])$('#'+s).hidden=s!==id}
+function start(){flow=[...(nome?[]:['nome']),...cfg.qs.map(q=>q.id),'fim'];step=0;renderStage()}
+function go(d){
+  step+=d;
+  if(step<0){showOnly('hero');paintHero();step=-1}
+  else if(flow[step]==='fim')showResult();
+  else renderStage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderStage(){
+  showOnly('stage');const box=$('#stage'),st=flow[step];
+  if(st==='nome'){
+    box.innerHTML=`<div class="card"><div class="qhead"><div class="badge">${ic('tree')}</div><h2>Antes de tudo: quem tá jogando?</h2></div>
+    <p class="sub">Só pra eu te chamar pelo nome. Não fica salvo em lugar nenhum.</p>
+    <form id="fn"><label class="f">Seu nome ou apelido<input id="nm" maxlength="30" autocomplete="given-name" value="${esc(nome)}"></label>
+    <div class="foot"><button type="button" class="btn ghost sm" data-go="-1">${ic('back')}Voltar</button><button class="btn">Bora${ic('next')}</button></div></form></div>`;
+    return;
+  }
+  const q=cfg.qs.find(x=>x.id===st);if(!q){go(1);return}
+  const qi=cfg.qs.indexOf(q),n=cfg.qs.length,ops=opsOf(q),sel=ans[q.id],cur=ops.find(o=>o.id===sel);
+  const say=cur?(q.id==='amor'?cur.s+'. ':'')+(cur.r||''):'';
+  box.innerHTML=`<div class="card">
+  <div class="prog"><span>${qi+1} de ${n}</span><div class="bar"><i style="width:${(qi+1)/n*100}%"></i></div></div>
+  <div class="qhead"><div class="badge">${ic(q.ic||'gift')}</div><h2>${esc(q.titulo)}</h2></div>
+  <p class="sub">${esc(q.sub)}</p>
+  <div class="ops${q.id==='amor'?' scale':''}"${q.id==='amor'?` style="grid-template-columns:repeat(${ops.length},minmax(0,1fr))"`:''} role="group" aria-label="${esc(q.titulo)}">${ops.map(o=>`<button type="button" class="op" data-op="${esc(o.id)}" aria-pressed="${o.id===sel}"><span class="ico">${ic(o.ic||'gift')}</span><b>${esc(o.t)}</b><small>${esc(o.s)}</small></button>`).join('')}</div>
+  <div class="say" aria-live="polite" ${say?'':'hidden'}>${ic('sparkle')}<span>${esc(say)}</span></div>
+  <div class="foot"><button type="button" class="btn ghost sm" data-go="-1">${ic('back')}Voltar</button><button type="button" class="btn" data-go="1" ${sel?'':'disabled'}>${flow[step+1]==='fim'?'Ver meu resultado':'Próxima'}${ic('next')}</button></div></div>`;
+}
+function titleFor(){
+  const ai=cfg.qs.find(q=>q.id==='amor')?.ops?.findIndex(o=>o.id===ans.amor)??-1;
+  const li=cfg.qs.find(q=>q.id==='lista')?.ops?.findIndex(o=>o.id===ans.lista)??-1;
+  const T=cfg.titulos;
+  const pi=cfg.qs.find(q=>q.id==='prox')?.ops?.findIndex(o=>o.id===ans.prox)??-1;
+  if(ai===0)return T.baixo||T.base;if(pi>=4&&ai>=2)return T.familia||T.top;if(ai>=3&&li>=0&&li<=1)return T.top;if(ai>=2)return T.amor;return T.base;
+}
+function showResult(){
+  showOnly('result');viewAll=false;confirming=null;
+  const rows=[['Nível de carinho','amor'],['Nossa proximidade','prox'],['Minha situação na lista','lista'],['Orçamento liberado','budget'],['Vibe do presente','vibe']].map(([k,id])=>[k,pick(id)]).filter(r=>r[1]);
+  $('#cert').innerHTML=`<div class="certwrap"><div class="cert"><div class="stamp">${ic('star')}<span>Aprovado</span></div>
+  <p class="kick">Certificado oficial do Polo Norte</p><h2>${nome?esc(nome)+', você':'Você'} é ${esc(titleFor())}</h2>
+  <dl>${rows.map(([k,o])=>`<div><dt>${esc(k)}</dt><dd><b>${esc(o.t)}</b>${o.r?`<small>${esc(o.r)}</small>`:''}</dd></div>`).join('')}</dl></div></div>`;
+  renderGifts();
+}
+function giftList(){
+  const b=pick('budget'),v=ans.vibe,max=b&&Number(b.max)>0?Number(b.max):Infinity,min=b?Number(b.min)||0:0;
+  const inB=g=>Number(g.preco)>=min&&Number(g.preco)<=max,G=cfg.gifts.filter(g=>Number(g.preco)>0);
+  let L,note='';
+  if(viewAll){L=G.slice().sort((a,b)=>a.preco-b.preco);note='Todos os presentes da lista, do mais em conta pro mais caro.'}
+  else{
+    L=G.filter(g=>inB(g)&&(!v||v==='*'||g.cat===v));
+    if(!L.length){const mid=max===Infinity?min:(min+max)/2;L=G.slice().sort((x,y)=>Math.abs(x.preco-mid)-Math.abs(y.preco-mid)).slice(0,6);note='Ainda não tem nada nessa faixa, então separei os mais próximos.'}
+    else L.sort((a,b)=>a.preco-b.preco);
+    if(!note)note=b?`Presentes na faixa ${b.t}.`:'';
+  }
+  const rk=g=>res[g.id]?(mineSet.has(g.id)?0:2):1;
+  L.sort((a,b)=>(rk(a)===2)-(rk(b)===2)||(!!b.fav-!!a.fav));
+  const nf=L.filter(g=>g.fav&&rk(g)!==2).length;
+  return{L,note:note+(nf?` Os marcados com estrela são os favoritos da ${cfg.dona}.`:'')};
+}
+function card(g){
+  const r=res[g.id],mine=!!(r&&mineSet.has(g.id)),taken=!!(r&&!mine);
+  const c=cfg.cats.find(x=>x.id===g.cat),ci=Math.max(0,cfg.cats.indexOf(c));
+  const link=/^https:\/\//i.test(g.link||'')?g.link:'';
+  let act;
+  if(taken)act=`<span class="muted">Já tem dono. Escolhe outro?</span>`;
+  else if(mine)act=`<button type="button" class="btn ghost sm" data-act="undo" data-id="${esc(g.id)}">Desfazer reserva</button>`;
+  else if(dbState!=='ok')act=`<button type="button" class="btn sm" disabled>${ic('lock')}Reservar</button>`;
+  else if(confirming===g.id)act=`<p class="cf">Confirma? Fica marcado pra todo mundo, sem o seu nome.</p><button type="button" class="btn sm" data-act="res" data-id="${esc(g.id)}">${ic('check')}Sim, reservar</button><button type="button" class="btn ghost sm" data-act="nores">Cancelar</button>`;
+  else act=`<button type="button" class="btn sm" data-act="ask" data-id="${esc(g.id)}">${ic('gift')}Reservar este</button>`;
+  return `<article class="gift${taken?' taken':''}${mine?' mine':''}${g.fav?' isfav':''}">${r?`<span class="tag">${mine?'Você reservou':'Reservado por um elfo'}</span>`:''}
+  <div class="top"><div class="gi t${ci%3}">${ic(c?c.ic:'gift')}</div><div><h3>${esc(g.nome)}</h3><span class="price">${brl(g.preco)}</span></div></div>
+  <div class="chips2">${g.fav?`<span class="fav">${ic('star')}Favorito da ${esc(cfg.dona)}</span>`:''}${c?`<span class="chip">${esc(c.t)}</span>`:''}</div>${g.obs?`<p class="obs">${esc(g.obs)}</p>`:''}
+  ${link?`<a href="${esc(link)}" target="_blank" rel="noopener">${ic('link')}Ver onde comprar</a>`:''}
+  <div class="act">${act}</div></article>`;
+}
+function renderGifts(){
+  if($('#result').hidden)return;
+  const{L,note}=giftList();
+  $('#gnote').textContent=note.trim();
+  document.querySelectorAll('[data-act=mode]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='all')===viewAll)));
+  $('#gifts').innerHTML=L.length?L.map(card).join(''):'<p class="info">Nenhum presente cadastrado ainda.</p>';
+  $('#resinfo').textContent=dbState==='ok'?cfg.fim:dbState==='wait'?'Conectando com a lista de reservas...':'As reservas estão indisponíveis agora. Tenta recarregar a página daqui a pouco.';
+}
+async function reserve(id){
+  if(!SB)return;
+  try{
+    const{data,error}=await SB.rpc('reservar',{p_gift:id,p_tok:tok});if(error)throw error;
+    if(data){mineSet.add(id);saveMine();toast('Reservado! Ninguém mais vai repetir esse.')}
+    else if(!mineSet.has(id))toast('Ops, alguém foi mais rápido. Esse já foi reservado.');
+  }catch(e){toast('Não deu pra reservar agora. Tenta de novo?')}
+  await loadRes();
+}
+async function release(id,msg){
+  if(!SB)return;
+  try{
+    let ok;
+    if(isOwner&&!mineSet.has(id)){const{error}=await SB.from('reservas').delete().eq('gift_id',id);if(error)throw error;ok=true}
+    else{const{data,error}=await SB.rpc('liberar',{p_gift:id,p_tok:tok});if(error)throw error;ok=data}
+    mineSet.delete(id);saveMine();toast(ok?(msg||'Reserva desfeita.'):'Essa reserva não foi feita neste aparelho.');
+  }catch(e){toast('Não deu pra desfazer agora.')}
+  await loadRes();
+}
+
+/* ---------- painel ---------- */
+const lockBox=()=>SB?`<div class="panel"><h2>${ic('lock')}Área da ${esc(cfg.dona)}</h2><p>Entre com o e-mail e a senha que você criou no Supabase.</p><form id="flogin"><label class="f">E-mail<input id="lem" type="email" autocomplete="username" required></label><label class="f">Senha<input id="lpw" type="password" autocomplete="current-password" required></label><div class="foot"><a class="btn ghost sm" href="#quiz" style="color:var(--ink)">Voltar</a><button class="btn">Entrar</button></div></form></div>`:`<div class="panel"><h2>${ic('lock')}Falta configurar</h2><p>Preencha o arquivo config.js com os dados do Supabase (passo a passo no LEIA-ME).</p></div>`;
+const fld=(lab,k,v,o={})=>{const t=o.area?`<textarea data-k="${k}" rows="${o.rows||2}">${esc(v)}</textarea>`:`<input data-k="${k}" value="${esc(v)}"${o.num?' type="number" inputmode="decimal" min="0"':''}${o.url?' type="url" placeholder="https://..."':''}>`;return `<label class="f">${esc(lab)}${t}</label>`};
+const sel=(lab,k,v,opts)=>`<label class="f">${esc(lab)}<select data-k="${k}">${opts.map(([val,t])=>`<option value="${esc(val)}"${val===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+const iconOpts=ICONS.map(n=>[n,n]);
+function renderAdmin(){
+  const box=$('#adm');$('#savebar').hidden=!(ownerKnown&&isOwner);
+  if(!ownerKnown){box.innerHTML='<p class="wait">Conferindo se é você mesma...</p>';return}
+  if(!isOwner){box.innerHTML=lockBox();$('#savebar').hidden=true;return}
+  if(!draft)draft=clone(cfg);const d=draft;
+  const nres=Object.keys(res).length;
+  box.innerHTML=`<div class="copyrow"><button type="button" class="btn ghost sm" data-act="sair" style="color:var(--snow)">Sair da conta</button></div>
+  <div class="panel"><h2>${ic('gift')}Presentes</h2>
+   <p>${dbState==='ok'?`Reservas conectadas. ${showRes?`${nres} reservado(s).`:'As reservas estão escondidas pra não estragar a surpresa.'}`:'Banco de reservas indisponível agora.'} <button type="button" class="lnk" data-act="tres">${showRes?'Esconder reservas':'Mostrar reservas'}</button></p>
+   <p>${(()=>{const n=d.gifts.filter(g=>!(Number(g.preco)>0)).length;return n?`<b class="warn">${n} presente(s) sem preço</b> ficam escondidos do quiz até você preencher.`:'Todos os presentes têm preço.'})()} Marque Favorito pra ganhar estrela e aparecer primeiro na faixa.</p>
+   <button type="button" class="btn sm addb" data-act="addg">${ic('plus')}Novo presente</button>
+   ${d.gifts.map((g,i)=>`<div class="item${Number(g.preco)>0?'':' nop'}"><div class="ih"><b>${esc(g.nome||'Sem nome')}</b>${Number(g.preco)>0?'':'<span class="pill np">Falta preço</span>'}${/^https:\/\//i.test(g.link||'')?`<a class="lnk" href="${esc(g.link)}" target="_blank" rel="noopener">abrir</a>`:''}<span class="res-row" data-rid="${esc(g.id)}"></span><button type="button" class="icbtn" data-act="delg" data-i="${i}" aria-label="Remover presente">${ic('trash')}</button></div>
+    <div class="row">${fld('Nome',`gifts.${i}.nome`,g.nome)}${fld('Preço (R$)',`gifts.${i}.preco`,g.preco,{num:1})}${sel('Categoria',`gifts.${i}.cat`,g.cat,[...d.cats.map(c=>[c.id,c.t]),['','Sem categoria']])}</div>
+    ${fld('Link de onde comprar',`gifts.${i}.link`,g.link,{url:1})}${fld('Observação',`gifts.${i}.obs`,g.obs)}<label class="ck"><input type="checkbox" data-k="gifts.${i}.fav"${g.fav?' checked':''}> ${ic('star')}Favorito</label></div>`).join('')}
+  </div>
+  <div class="panel"><h2>${ic('edit')}Textos gerais</h2>
+   <div class="row">${fld('Seu nome',`dona`,d.dona)}${fld('Título do quiz',`titulo`,d.titulo)}</div>
+   ${fld('Texto de abertura','intro',d.intro,{area:1,rows:3})}${fld('Texto embaixo dos presentes','fim',d.fim,{area:1})}
+   ${fld('Link do site (deixe vazio pra usar o endereço atual)','link',d.link,{url:1})}
+  </div>
+  <div class="panel"><h2>${ic('sparkle')}Categorias (etiqueta de cada presente)</h2>
+   ${d.cats.map((c,i)=>`<div class="item"><div class="ih"><b>${esc(c.t)}</b><button type="button" class="icbtn" data-act="delc" data-i="${i}" aria-label="Remover categoria">${ic('trash')}</button></div>
+    <div class="row">${fld('Nome',`cats.${i}.t`,c.t)}${sel('Ícone',`cats.${i}.ic`,c.ic,iconOpts)}</div>${fld('Reação quando escolhem',`cats.${i}.r`,c.r)}</div>`).join('')}
+   <button type="button" class="btn sm addb" data-act="addc">${ic('plus')}Nova categoria</button>
+  </div>
+  <div class="panel"><h2>${ic('scroll')}Perguntas</h2><p>Dá pra mudar os textos e ícones. A lógica continua igual: a faixa de orçamento escolhida filtra os presentes pelo preço.</p>
+   ${d.qs.map((q,qi)=>`<div class="item"><b>Pergunta ${qi+1}</b>
+    <div class="row">${fld('Pergunta',`qs.${qi}.titulo`,q.titulo)}${sel('Ícone',`qs.${qi}.ic`,q.ic,iconOpts)}</div>${fld('Subtítulo',`qs.${qi}.sub`,q.sub)}
+    ${q.id==='vibe'?`<div class="ops-adm"><b>Opção surpresa</b><div class="row">${fld('Texto','surpresa.t',d.surpresa.t)}${fld('Detalhe','surpresa.s',d.surpresa.s)}</div>${fld('Reação','surpresa.r',d.surpresa.r)}<p class="ph">As outras opções vêm das categorias acima.</p></div>`:
+     (q.ops||[]).map((o,oi)=>`<div class="ops-adm"><div class="row">${fld('Opção '+(oi+1),`qs.${qi}.ops.${oi}.t`,o.t)}${fld('Detalhe',`qs.${qi}.ops.${oi}.s`,o.s)}${q.id==='budget'?fld('A partir de R$',`qs.${qi}.ops.${oi}.min`,o.min,{num:1})+fld('Até R$ (0 = sem limite)',`qs.${qi}.ops.${oi}.max`,o.max,{num:1}):''}${sel('Ícone',`qs.${qi}.ops.${oi}.ic`,o.ic,iconOpts)}</div>${fld('Reação',`qs.${qi}.ops.${oi}.r`,o.r)}</div>`).join('')}
+   </div>`).join('')}
+  </div>
+  <div class="panel"><h2>${ic('star')}Títulos do certificado</h2>
+   ${fld('Irmã ou família, e gosta de mim','titulos.familia',d.titulos.familia)}${fld('Me ama e me pôs na lista boa','titulos.top',d.titulos.top)}${fld('Gosta de mim','titulos.amor',d.titulos.amor)}${fld('Respondeu que me odeia','titulos.baixo',d.titulos.baixo)}${fld('Os demais','titulos.base',d.titulos.base)}
+  </div>
+  <div class="panel"><h2>${ic('send')}Mensagens de envio</h2><p>Use {nome} e {link} onde quiser que entrem.</p>
+   ${d.msgs.map((m,i)=>`<div class="item">${fld('Estilo',`msgs.${i}.t`,m.t)}${fld('Mensagem',`msgs.${i}.txt`,m.txt,{area:1,rows:3})}</div>`).join('')}
+  </div>
+  <div class="panel"><h2>${ic('copy')}Backup e GitHub</h2><p>Copie a configuração inteira em JSON pra guardar ou levar pra uma versão no GitHub. Pra restaurar, cole e importe.</p>
+   <div class="copyrow"><button type="button" class="btn sm" data-act="cpjson">${ic('copy')}Copiar JSON</button></div>
+   <label class="f">Colar JSON pra importar<textarea id="impt" rows="3"></textarea></label>
+   <div class="copyrow"><button type="button" class="btn ghost sm" data-act="imp">Importar</button></div>
+  </div>`;
+  paintRes();updSave();
+}
+function paintRes(){
+  document.querySelectorAll('[data-rid]').forEach(el=>{
+    const id=el.dataset.rid,r=res[id];
+    el.innerHTML=showRes&&r?`<span class="pill">Reservado</span><button type="button" class="lnk" data-act="free" data-id="${esc(id)}">liberar</button>`:'';
+  });
+}
+function updSave(){const b=$('#savebar');b.classList.toggle('dirty',dirty);$('#savest').textContent=dirty?'Alterações não salvas':'Tudo salvo'}
+function setPath(o,p,v){const ks=p.split('.');let x=o;for(let i=0;i<ks.length-1;i++)x=x[ks[i]];x[ks[ks.length-1]]=v}
+async function save(){
+  if(!SB||!isOwner){toast('Entre na sua conta pra salvar.');return}
+  const d=clone(draft);d.at=Date.now();
+  try{const{error}=await SB.from('config').upsert({id:1,data:d,updated_at:new Date().toISOString()});if(error)throw error;cfg=norm(d);draft=clone(cfg);dirty=false;renderAdmin();toast('Salvo! Já vale pra quem abrir o link.')}
+  catch(e){toast('Não salvou: '+(e&&e.message?e.message:'erro'))}
+}
+function twoTap(b){if(b.classList.contains('sure'))return true;b.classList.add('sure');toast('Toque de novo pra remover');setTimeout(()=>b.classList.remove('sure'),3000);return false}
+
+/* ---------- enviar ---------- */
+const baseLink=()=>String(cfg.link||'').trim().split('#')[0]||(location.origin+location.pathname);
+const fill=(txt,n,l)=>String(txt).split('{nome}').join(n).split('{link}').join(l);
+function renderShare(){
+  const box=$('#env');
+  if(!ownerKnown){box.innerHTML='<p class="wait">Conferindo se é você mesma...</p>';return}
+  if(!isOwner){box.innerHTML=lockBox();return}
+  const base=baseLink();
+  box.innerHTML=`<div class="panel"><h2>${ic('link')}Link do quiz</h2>
+   ${base?`<div class="copyrow"><input class="inp" readonly value="${esc(base)}" aria-label="Link do quiz"><button type="button" class="btn sm" data-act="cp" data-v="${esc(base)}">${ic('copy')}Copiar</button></div>`:`<p>Coloque o link do site em Editar, Textos gerais.</p>`}
+   <p>Esse é o endereço do seu site. Qualquer pessoa com o link abre e reserva, sem precisar de conta.</p></div>
+  <div class="panel"><h2>${ic('send')}Links com o nome de cada pessoa</h2><p>Escreva os nomes separados por vírgula. Cada link abre o quiz já chamando a pessoa pelo nome.</p>
+   <label class="f">Nomes<textarea id="names" rows="2" placeholder="Ana, Bruno, Tia Lu">${esc(namesTxt)}</textarea></label>
+   <label class="f">Estilo da mensagem<select id="msgsel">${cfg.msgs.map((m,i)=>`<option value="${i}"${i===msgI?' selected':''}>${esc(m.t)}</option>`).join('')}</select></label>
+   <div id="plist"></div></div>`;
+  renderPList();
+}
+function renderPList(){
+  const box=$('#plist');if(!box)return;const base=baseLink(),m=cfg.msgs[msgI]||cfg.msgs[0]||{txt:'{link}'};
+  const names=namesTxt.split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
+  const rows=(names.length?names:['']).map(n=>{const s=slug(n),l=base?(s?`${base}#p-${s}`:base):'',msg=fill(m.txt,n||'gente',l||'(link)');
+    return `<div class="prow"><b>${esc(n||'Pra mandar em grupo')}</b><p>${esc(msg)}</p><div class="b"><button type="button" class="btn sm" data-act="cp" data-v="${esc(msg)}">${ic('copy')}Copiar mensagem</button>${l?`<button type="button" class="btn ghost sm" data-act="cp" data-v="${esc(l)}">${ic('link')}Só o link</button>`:''}</div></div>`});
+  box.innerHTML=rows.join('');
+}
+
+/* ---------- roteamento e eventos ---------- */
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  const v=h==='painel'||h==='enviar'?h:'quiz';
+  for(const id of ['quiz','painel','enviar'])$('#v-'+id).hidden=id!==v;
+  $('#savebar').hidden=v!=='painel'||!isOwner;
+  document.querySelectorAll('[data-nav]').forEach(a=>a.setAttribute('aria-current',a.dataset.nav===v?'page':'false'));
+  if(v==='quiz'){if(/^p-[a-z0-9-]+$/.test(h)){nome=unslug(h.slice(2))}if(step<0)paintHero()}
+  if(v==='painel')renderAdmin();if(v==='enviar')renderShare();
+  window.scrollTo(0,0);
+}
+function onCfg(){
+  if(!$('#v-quiz').hidden){if(step<0)paintHero();else if(!$('#result').hidden)showResult()}
+  if(!$('#v-painel').hidden&&!dirty&&!$('#adm').contains(document.activeElement)){draft=clone(cfg);renderAdmin()}
+  else if(!dirty)draft=clone(cfg);
+  if(!$('#v-enviar').hidden&&!$('#env').contains(document.activeElement))renderShare();
+}
+function onRes(){renderGifts();if(!$('#v-painel').hidden){paintRes();const p=$('#adm .panel p');if(p&&!dirty&&!$('#adm').contains(document.activeElement))renderAdmin()}}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.op!=null){const st=flow[step];ans[st]=b.dataset.op;renderStage();const f=[...document.querySelectorAll('.op')].find(x=>x.dataset.op===b.dataset.op);if(f)f.focus();return}
+  if(b.dataset.go){go(+b.dataset.go);return}
+  const a=b.dataset.act,id=b.dataset.id;if(!a)return;
+  switch(a){
+    case 'start':start();break;
+    case 'mode':viewAll=b.dataset.v==='all';confirming=null;renderGifts();break;
+    case 'ask':confirming=id;renderGifts();break;
+    case 'nores':confirming=null;renderGifts();break;
+    case 'res':confirming=null;reserve(id);break;
+    case 'undo':release(id);break;
+    case 'again':ans={};step=-1;showOnly('hero');paintHero();window.scrollTo(0,0);break;
+    case 'tres':showRes=!showRes;renderAdmin();break;
+    case 'free':release(id,'Reserva liberada.');break;
+    case 'addg':draft.gifts.unshift({id:'g'+rid()+rid(),nome:'Novo presente',preco:0,fav:false,cat:draft.cats[0]?draft.cats[0].id:'',link:'',obs:''});dirty=true;renderAdmin();break;
+    case 'delg':if(twoTap(b)){draft.gifts.splice(+b.dataset.i,1);dirty=true;renderAdmin()}break;
+    case 'addc':draft.cats.push({id:'c'+rid(),t:'Nova categoria',ic:'gift',r:'Boa escolha.'});dirty=true;renderAdmin();break;
+    case 'delc':if(twoTap(b)){draft.cats.splice(+b.dataset.i,1);dirty=true;renderAdmin()}break;
+    case 'save':save();break;
+    case 'sair':if(SB)SB.auth.signOut().then(()=>{isOwner=false;$('#ownernav').hidden=true;draft=null;route();toast('Você saiu.')});break;
+    case 'discard':draft=clone(cfg);dirty=false;renderAdmin();toast('Alterações descartadas.');break;
+    case 'cpjson':navigator.clipboard.writeText(JSON.stringify(draft,null,2)).then(()=>toast('JSON copiado!'),()=>{$('#impt').value=JSON.stringify(draft,null,2);toast('Não deu pra copiar direto. O JSON tá na caixa, copia de lá.')});break;
+    case 'imp':try{const p=JSON.parse($('#impt').value);if(!p||!Array.isArray(p.gifts))throw 0;draft=norm(p);dirty=true;renderAdmin();toast('Importado. Confere e toca em Salvar.')}catch(err){toast('Esse JSON não parece válido.')}break;
+    case 'cp':navigator.clipboard.writeText(b.dataset.v).then(()=>toast('Copiado!'),()=>toast('Não deu pra copiar. Segura no texto e copia manual.'));break;
+  }
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='fn'){e.preventDefault();nome=$('#nm').value.trim().slice(0,30);go(1)}
+  if(e.target.id==='flogin'){e.preventDefault();const b=e.target.querySelector('button.btn:not(.ghost)');b.disabled=true;
+    try{const{error}=await SB.auth.signInWithPassword({email:$('#lem').value.trim(),password:$('#lpw').value});if(error)throw error;isOwner=true;$('#ownernav').hidden=false;route();toast('Oi, '+cfg.dona+'!')}
+    catch(err){b.disabled=false;toast('E-mail ou senha não conferem.')}}
+});
+const onField=e=>{
+  const t=e.target;
+  if(t.id==='names'){namesTxt=t.value;renderPList();return}
+  if(t.id==='msgsel'){msgI=+t.value;renderPList();return}
+  const k=t.dataset&&t.dataset.k;if(!k||!draft)return;
+  let v=t.value;if(t.type==='number')v=v===''?0:Number(v);if(t.type==='checkbox')v=t.checked;
+  setPath(draft,k,v);dirty=true;updSave();
+};
+document.addEventListener('input',onField);document.addEventListener('change',onField);
+addEventListener('hashchange',route);
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- dados (Supabase) ---------- */
+async function loadCfg(){if(!SB)return;try{const{data,error}=await SB.from('config').select('data').eq('id',1).maybeSingle();if(!error&&data&&data.data){cfg=norm(data.data);onCfg()}}catch(e){}}
+async function loadRes(){if(!SB){dbState='off';onRes();return}try{const{data,error}=await SB.from('reservas').select('gift_id');if(error)throw error;const r={};data.forEach(x=>{r[x.gift_id]={g:x.gift_id}});res=r;dbState='ok'}catch(e){dbState='off'}onRes()}
+async function checkOwner(){if(SB){try{const{data}=await SB.auth.getSession();isOwner=!!(data&&data.session)}catch(e){isOwner=false}}ownerKnown=true;$('#ownernav').hidden=!isOwner}
+if(SB)SB.auth.onAuthStateChange((_e,s)=>{const o=!!s;if(o!==isOwner){isOwner=o;$('#ownernav').hidden=!o;if(!o)draft=null;route()}});
+route();
+(async()=>{await checkOwner();route();await Promise.all([loadCfg(),loadRes()]);setInterval(()=>{if(!$('#result').hidden||!$('#v-painel').hidden)loadRes()},20000)})();
+}
+</script>
+</body>
+</html>
